@@ -1,0 +1,25 @@
+version: '3.8'
+
+services:
+  jenkins:
+    build: .
+    container_name: jenkins
+    env_file:
+      - .env
+    ports:
+      - "8080:8080"
+      - "50000:50000"
+    volumes:
+      - jenkins_home:/var/jenkins_home
+      - ./casc.yaml:/var/jenkins_home/casc.yaml
+      - ./plugins.txt:/usr/share/jenkins/ref/plugins.txt
+      - ./init.groovy.d:/usr/share/jenkins/ref/init.groovy.d
+      - ~/.kube/config:/var/jenkins_home/.kube/config
+      - ../jenkins-prod-incident-demo:/home/jenkins/workspace
+      - ~/.minikube:/home/jenkins/.minikube  # 👈 important: mounts the cert files
+      - ./kubeconfig-for-jenkins.yaml:/var/jenkins_home/.kube/config
+
+
+
+volumes:
+  jenkins_home:

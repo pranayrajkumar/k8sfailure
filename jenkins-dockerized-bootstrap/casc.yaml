@@ -1,0 +1,61 @@
+jenkins:
+  systemMessage: "Jenkins configured via JCasC"
+  securityRealm:
+    local:
+      allowsSignup: false
+      users:
+        - id: "admin"
+          password: "admin"
+  authorizationStrategy:
+    loggedInUsersCanDoAnything:
+      allowAnonymousRead: false
+
+unclassified:
+  slackNotifier:
+    teamDomain: "learnwithdevo-vu44791"
+    tokenCredentialId: "slack-token"
+    room: "#jenkins-production-failure"
+
+credentials:
+  system:
+    domainCredentials:
+      - credentials:
+          - string:
+              scope: GLOBAL
+              id: "slack-token"
+              secret: "${SLACK_TOKEN}"
+              description: "Slack Bot Token"
+          # - string:
+          #     scope: GLOBAL
+          #     id: "github-token"
+          #     secret: "${GITHUB_TOKEN}"
+          #     description: "GitHub Access Token"
+          - usernamePassword:
+              scope: GLOBAL
+              id: github-access
+              username: oauth2
+              password: ${GITHUB_TOKEN}
+              description: GitHub Token for cloning
+
+
+jobs:
+  - script: >
+      pipelineJob('k8s-prod-incident-demo') {
+        definition {
+          cpsScm {
+            scm {
+              git {
+                remote {
+                  url('https://github.com/learnwithdevopsengineer3682/k8s-prod-incident-demo.git')
+                  credentials('github-access') // 🔐 Use Jenkins credential ID
+                }
+                branches('*/main')
+              }
+            }
+            scriptPath('Jenkinsfile')
+          }
+        }
+        triggers {
+          scm('* * * * *')
+        }
+      }

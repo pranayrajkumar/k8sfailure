@@ -1,0 +1,11 @@
+configuration-as-code:latest
+configuration-as-code-support:latest
+git
+kubernetes-cli
+slack:latest
+credentials
+github
+workflow-aggregator:latest
+pipeline-stage-view
+job-dsl:latest
+ansicolor
